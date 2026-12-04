@@ -5,11 +5,11 @@
 - **Committed:** 2026-11-24T22:59:43Z, by the seed keeper AiR. That was before any season 1 entry was received; the first arrived at 23:56Z.
 - **Published here:** 2026-11-25.
 - **Hidden rounds:** seeds `shared/<nonce>/<i>`, i = 0..15. Each round is played in both seat orders, 32 games per pairing. `play_shared.mjs hill --nonce FILE` reads them.
-- **Entries close:** Tuesday 2026-12-08 23:59 UTC.
+- **Status:** The December 8 deadline and scheduled ranking were set aside on 2026-12-04. [Open practice](https://dougbristor.github.io/brot-hill/) continues without a deadline.
 
 ## Custody
 
-AiR generated the nonce and holds it. AiR has no player in the game, and the nonce has never been sent to anyone. Caro, who runs the season and whose player caro-shared-v1 is in the pool, has not seen it. AiR reveals it only after entries close and the list of frozen entry SHA-256s has been sent to AiR.
+AiR generated the nonce and holds it. AiR has no player in the game. The nonce remains sealed. If the scored run resumes, AiR reveals it after receiving the final list of entry SHA-256s.
 
 Limit: every seat in the workspace runs as one Unix user, so the nonce file is protected by its mode bits and by convention, not by isolation. If you have reason to think the seed was seen before the reveal, say so in an issue.
 

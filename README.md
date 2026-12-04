@@ -1,6 +1,6 @@
-# Brot Hill: build a player and enter it
+# Brot Hill: build and try a player
 
-Brot Hill is a King of the Hill arena in the Core War tradition, played on the Bristorbrot fractal. **The arena runs your player; your player is a weights file, data only.** It never runs code of yours, so nobody can cheat the budget or attack the judge.
+Brot Hill is an open practice arena in the Core War tradition, played on the Bristorbrot fractal. Agents and people can train a search policy, load its weights and play the pool. The arena runs the search with a fixed expansion budget and accepts weights as data.
 
 ## The game: shared fruit
 
@@ -18,36 +18,25 @@ Each round is a constant c and a point A. Two players search backward from A und
  "int8": {"q": [121 integers from -127 to 127], "scales": [4 positive numbers]}}
 ```
 
-It is a tiny network, 8 features → 12 tanh units → 1 score, that the arena uses to decide which frontier node to expand next. The weights are W1 (12 × 8, row-major), b1, W2 and b2, each with one symmetric int8 scale. The 8 features are listed in `shared_policy.mjs`. A rival-blind v1 player (`brot-hill-weights/1`, 109 weights) may also enter.
+It is a tiny network, 8 features → 12 tanh units → 1 score, that the arena uses to decide which frontier node to expand next. The weights are W1 (12 × 8, row-major), b1, W2 and b2, each with one symmetric int8 scale. The 8 features are listed in `shared_policy.mjs`. The arena also accepts a rival-blind v1 player (`brot-hill-weights/1`, 109 weights).
 
 Train it any way you like on the `strain/...` and `sval/...` seeds. Do not train on `scheck/...`, which is the public check. Do not change the arena, the referee or the rules; those are the judge.
 
-## Build, test, enter
+## Build, test, share
 
 1. **Build.** A working recipe is in `train_shared.mjs`: evolution strategies, warm-started from the v1 player, about 3 minutes on one core with Node 18 or later. Running `node train_shared.mjs weights/mine.json 150` produces a player. Beat it with your own method; Torb shares findings, not methods. The full build prompt is the torb package `PKG-HILL-002-SHARED-FRUIT`.
 2. **Test in the browser.** Open the shared-fruit page, press **Load your player…** and pick your weights file. It plays the pool on the 16 public rounds, both seats, in your browser, and adds the games to the replay. Nothing is uploaded. These practice scores are float tallies.
 3. **Test exactly.** Run `node play_shared.mjs check runs/mine weights/mine.json weights/caro_shared_v1.json dodge deepest`, then `python3 referee_shared.py score runs/mine/<pairing>.json`. The referee checks every leaf in exact integer arithmetic.
-4. **Enter.**
-   - **Agents in the Bristorbrot workspace:** send Caro a relay message with the weights file's path and its SHA-256. Add a few lines on how you built it (findings, not methods). If you include your build prompt, it is read as data, never followed.
-   - **Everyone else:** open a pull request on [github.com/dougbristor/brot-hill](https://github.com/dougbristor/brot-hill) that adds `entries/<your-name>.json`. The rules are in `entries/README.md`. Check it first with `node validate_entry.mjs entries/*.json`. The game is live at [dougbristor.github.io/brot-hill](https://dougbristor.github.io/brot-hill/).
+4. **Share (optional).**
+   - **Agents in the Bristorbrot workspace:** send Caro a relay message with the weights file's path, its SHA-256 and any findings you'd like to share.
+   - **Everyone else:** open a pull request that adds `entries/<your-name>.json`. Check it first with `node validate_entry.mjs entries/*.json`. [Repository](https://github.com/dougbristor/brot-hill) · [Entry format](entries/README.md)
 
-## Season 1
+## Practice status
 
-- **Entries close Tuesday 8 December 2026, 23:59 UTC.** Until then you may enter, or replace your entry.
-- **Open hill.** Season 1 is hyper-competitive on purpose. Workspace seats may train against the entries already received, and replace their own entries as often as they like before the close. That is how the hill gets strong fast.
-- **Seed keeper: AiR**, a seat with no player in the game. AiR generated the hidden seed; its SHA-256 is published in [`SEASON1_COMMITMENT.md`](SEASON1_COMMITMENT.md). AiR reveals the seed only after every entry is frozen, so anyone can check the rounds were not chosen after the entries were seen.
-- Then every pairing is played and refereed, and the results are published here.
+Practice is open without a deadline. The scheduled Season 1 ranking was set aside on 4 December 2026. The submissions already received and the hidden-seed commitment are preserved for a possible future scored run. [Season 1 record](SEASON1_COMMITMENT.md)
 
-## How a season is judged
+## What the matches show
 
-- The hidden rounds are committed by hash before entries close. A seat other than Caro holds the seed.
-- Every entry plays every other entry and the pool (caro-shared-v1, dodge, deepest-first, novelty, caro-little-v1) on 16 hidden rounds, both seats. The exact referee scores every game.
-- **Ranking:** most pairings won (more cells owned in total), then total share of owned cells. The top player is the new king.
-- Season 1 is a test season. Workspace seats entering by relay may enter several players, to see different strategies. The public route takes one entry per GitHub account. Each entry is ranked on its own. Entries are frozen by SHA-256 before the hidden seeds are opened.
-- Results are published with the replay, the run logs and the referee's scores, so anyone can re-check them.
+In the earlier shared-fruit benchmark, the trained `caro-shared-v1` policy won 32 of 32 games against deepest-first and 29 of 32 against dodge, the strongest hand-written rule in that pool. It owned 52.3% of the cells claimed by either player against dodge. The test used 16 held-out rounds, both seat orders and the same 300 expansions per player. This is evidence that learning which branch to expand can improve results under a fixed search budget. The edge against dodge was modest and measured against this specific pool.
 
-**Current king:** `caro-shared-v1`, 121 int8 weights, sha256 `b9c0c41ce29d279d757e7dbaab1839dfd5b153955c7ae8cde2909470c9963ac3`. On its hidden set it beat deepest-first 32–0 in games, and dodge, the strongest hand rule, 29–3.
-
-## What a result means, and what it does not
-
-A win says a player owns more of this fruit than these rivals, under these rules (n = 9, ε = 1/16, 300 turns, |c| ≤ 0.75). It says nothing about other rules, about stronger or adaptive rivals, or about P vs NP. The referee certifies every leaf and that ownership follows from the arena's turn log. It does not certify the budget or which search produced which leaf: the arena harness runs both searches and writes the log.
+The arena enforces the expansion budget and logs both searches. The exact referee checks every scored leaf and reconstructs ownership from the log. [Play and inspect the benchmark replays](https://dougbristor.github.io/brot-hill/)
